@@ -1,486 +1,759 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta name="robots" content="noindex">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KVK Shop Admin</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet">
-<style>
-  :root { --g: #2e7d32; --gd: #1b5e20; }
-  body { font-family: 'Nunito', sans-serif; background: #f4f7f4; }
-  [hidden] { display: none !important; }
-  .login { max-width: 360px; margin: 10vh auto; }
-  .topbar { background: var(--gd); color: #fff; }
-  .btn-g { background: var(--g); color: #fff; border: 0; }
-  .btn-g:hover { background: var(--gd); color: #fff; }
-  .pc { display: flex; gap: 12px; background: #fff; border: 1px solid #dde5dd; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
-  .pc.hid { opacity: .6; }
-  .pc img { width: 84px; height: 63px; object-fit: cover; border-radius: 6px; background: #eef3ee; flex: none; }
-  .pi { flex: 1; min-width: 0; }
-  .pi b { display: block; overflow: hidden; text-overflow: ellipsis; }
-  .act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  dialog { border: 0; border-radius: 10px; padding: 0; width: min(520px, 94vw); }
-  dialog::backdrop { background: rgba(0, 0, 0, .45); }
-  dialog form { padding: 18px; }
-  .busy { position: fixed; inset: 0; background: rgba(255, 255, 255, .55); display: flex; align-items: center; justify-content: center; z-index: 200; }
-  .spin { width: 46px; height: 46px; border: 5px solid #cfe9d6; border-top-color: var(--g); border-radius: 50%; animation: spin .8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .nav-pills .nav-link { color: var(--gd); font-weight: 600; }
-  .nav-pills .nav-link.active { background: var(--g); color: #fff; }
-  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #222; color: #fff;
-           padding: 9px 16px; border-radius: 8px; z-index: 99; max-width: 92vw; }
-  #toast.err { background: #b3261e; }
-  #prev { width: 120px; height: 90px; object-fit: cover; border-radius: 6px; background: #eef3ee; }
 
-  /* ---- mobile / touch ---- */
-  input, select, textarea { font-size: 16px !important; }          /* stops iOS zoom on focus */
-  .btn { min-height: 44px; }
-  .topbar { position: sticky; top: 0; z-index: 20; }
-  .pi b { white-space: nowrap; }
-  .act .btn { flex: 1 1 64px; min-height: 40px; padding-left: 4px; padding-right: 4px; }
-  dialog { max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
-  .dfoot { position: sticky; bottom: 0; background: #fff; padding-top: 10px; margin-top: 10px; }
-  @media (max-width: 575.98px) {
-    main, .container { padding-left: 12px; padding-right: 12px; }
-    #fq { flex: 1 1 100% !important; }
-    #fcat, #bAdd { flex: 1 1 0 !important; min-width: 0; }
-    .pc { padding: 8px; gap: 10px; }
-    .pc img { width: 72px; height: 54px; }
-    dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 14px 14px 0 0; }
-    dialog form { padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); }
-    .dfoot .btn { flex: 1; }
-    .photo { flex-direction: column; align-items: flex-start !important; }
-    .photo > div { width: 100%; }
-    #toast { bottom: calc(16px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); text-align: center; }
-  }
-</style>
+<head>
+  <meta name="robots" content="noindex">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KVK Shop Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet">
+  <style>
+    :root {
+      --g: #2e7d32;
+      --gd: #1b5e20;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #f4f7f4;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .login {
+      max-width: 360px;
+      margin: 10vh auto;
+    }
+
+    .topbar {
+      background: var(--gd);
+      color: #fff;
+    }
+
+    .btn-g {
+      background: var(--g);
+      color: #fff;
+      border: 0;
+    }
+
+    .btn-g:hover {
+      background: var(--gd);
+      color: #fff;
+    }
+
+    .pc {
+      display: flex;
+      gap: 12px;
+      background: #fff;
+      border: 1px solid #dde5dd;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .pc.hid {
+      opacity: .6;
+    }
+
+    .pc img {
+      width: 84px;
+      height: 63px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #eef3ee;
+      flex: none;
+    }
+
+    .pi {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .pi b {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .act {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    dialog {
+      border: 0;
+      border-radius: 10px;
+      padding: 0;
+      width: min(520px, 94vw);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, .45);
+    }
+
+    dialog form {
+      padding: 18px;
+    }
+
+    .busy {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, .55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .spin {
+      width: 46px;
+      height: 46px;
+      border: 5px solid #cfe9d6;
+      border-top-color: var(--g);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .nav-pills .nav-link {
+      color: var(--gd);
+      font-weight: 600;
+    }
+
+    .nav-pills .nav-link.active {
+      background: var(--g);
+      color: #fff;
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: #222;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      z-index: 99;
+      max-width: 92vw;
+    }
+
+    #toast.err {
+      background: #b3261e;
+    }
+
+    #prev {
+      width: 120px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #eef3ee;
+    }
+
+    /* ---- mobile / touch ---- */
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+
+    /* stops iOS zoom on focus */
+    .btn {
+      min-height: 44px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .pi b {
+      white-space: nowrap;
+    }
+
+    .act .btn {
+      flex: 1 1 64px;
+      min-height: 40px;
+      padding-left: 4px;
+      padding-right: 4px;
+    }
+
+    dialog {
+      max-height: 92vh;
+      max-height: 92dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .dfoot {
+      position: sticky;
+      bottom: 0;
+      background: #fff;
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 575.98px) {
+
+      main,
+      .container {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      #fq {
+        flex: 1 1 100% !important;
+      }
+
+      #fcat,
+      #bAdd {
+        flex: 1 1 0 !important;
+        min-width: 0;
+      }
+
+      .pc {
+        padding: 8px;
+        gap: 10px;
+      }
+
+      .pc img {
+        width: 72px;
+        height: 54px;
+      }
+
+      dialog {
+        width: 100vw;
+        max-width: 100vw;
+        margin: auto 0 0;
+        border-radius: 14px 14px 0 0;
+      }
+
+      dialog form {
+        padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
+      }
+
+      .dfoot .btn {
+        flex: 1;
+      }
+
+      .photo {
+        flex-direction: column;
+        align-items: flex-start !important;
+      }
+
+      .photo>div {
+        width: 100%;
+      }
+
+      #toast {
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        width: calc(100vw - 24px);
+        text-align: center;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<div id="vLogin" class="login px-3">
-  <h1 class="h4 mb-3">KVK Shop admin</h1>
-  <div id="testBanner" class="alert alert-warning py-2 small" hidden>Test mode: passcode is not required.</div>
-  <form id="fLogin">
-    <label class="form-label">Email or phone number</label>
-    <input id="lEmail" type="text" class="form-control mb-3" autocomplete="username" required>
-    <div id="pinWrap">
-      <label class="form-label">Passcode</label>
-      <input id="lPin" type="password" inputmode="numeric" class="form-control mb-1" autocomplete="current-password">
-      <button type="button" id="bForgot" class="btn btn-link btn-sm p-0 mb-3">Forgot passcode?</button>
-    </div>
-    <button class="btn btn-g w-100">Log in</button>
-  </form>
-</div>
-
-<div id="vApp" hidden>
-  <div class="topbar py-2 px-3 d-flex justify-content-between align-items-center">
-    <div><b>KVK Shop admin</b><div class="small" id="who"></div></div>
-    <button id="bOut" class="btn btn-sm btn-outline-light">Log out</button>
-  </div>
-  <div class="container pt-3 pb-0" style="max-width: 760px;">
-    <ul class="nav nav-pills gap-2">
-      <li class="nav-item"><button type="button" id="tabP" class="nav-link active">Products</button></li>
-      <li class="nav-item"><button type="button" id="tabE" class="nav-link">Enquiries <span id="enqBadge" class="badge bg-danger" hidden></span></button></li>
-    </ul>
-  </div>
-  <div id="vProd" class="container py-3" style="max-width: 760px;">
-    <div class="d-flex gap-2 mb-3 flex-wrap">
-      <input id="fq" class="form-control" style="flex:1 1 160px" placeholder="Search" aria-label="Search">
-      <select id="fcat" class="form-select" style="flex:0 1 170px" aria-label="Category"></select>
-      <select id="fdisc" class="form-select" style="flex:0 1 190px" aria-label="Discipline" hidden></select>
-      <button id="bAdd" class="btn btn-g">+ Add product</button>
-    </div>
-    <div id="list"></div>
-  </div>
-  <div id="vEnq" class="container py-3" style="max-width: 760px;" hidden>
-    <select id="efStatus" class="form-select mb-3" aria-label="Status">
-      <option value="New" selected>New (to call)</option><option value="Called">Called</option><option value="Closed">Closed</option><option value="">All</option>
-    </select>
-    <div id="enqList"></div>
-  </div>
-</div>
-
-<dialog id="dStock"><form id="fStock">
-  <h2 class="h5" id="sTitle"></h2>
-  <p class="text-muted" id="sCur"></p>
-  <div class="btn-group w-100 mb-3" role="group">
-    <input type="radio" class="btn-check" name="st" id="stIn" value="IN" checked><label class="btn btn-outline-success" for="stIn">Stock IN</label>
-    <input type="radio" class="btn-check" name="st" id="stOut" value="OUT"><label class="btn btn-outline-danger" for="stOut">Stock OUT</label>
-  </div>
-  <input id="sQty" type="number" inputmode="decimal" min="0" step="any" class="form-control mb-2" placeholder="Quantity" required>
-  <input id="sRem" class="form-control mb-3" placeholder="Note (buyer name, batch, etc.)">
-  <div class="dfoot d-flex gap-2 justify-content-end">
-    <button type="button" class="btn btn-light" data-close>Cancel</button><button class="btn btn-g">Save</button>
-  </div>
-</form></dialog>
-
-<dialog id="dPrice"><form id="fPrice">
-  <h2 class="h5" id="pTitle"></h2>
-  <p class="text-muted" id="pCur"></p>
-  <div id="priceSlotP"><div id="priceBox">
-    <label class="form-label">Price type</label>
-    <select id="pType" class="form-select mb-2"><option>Fixed</option><option>Range</option></select>
-    <div class="row g-2 mb-2">
-      <div class="col-6"><label class="form-label" id="pLbl">Price (Rs)</label><input id="pVal" type="number" inputmode="decimal" min="0" step="any" class="form-control"></div>
-      <div class="col-6" id="pToWrap" hidden><label class="form-label">To (Rs)</label><input id="pTo" type="number" inputmode="decimal" min="0" step="any" class="form-control"></div>
-    </div>
-    <div id="bulkWrap">
-      <div class="form-check mb-2"><input id="bulkChk" type="checkbox" class="form-check-input"><label class="form-check-label" for="bulkChk">Bulk price (cheaper for larger purchases)</label></div>
-      <div class="row g-2 mb-2" id="bulkFields" hidden>
-        <div class="col-6"><label class="form-label">From quantity</label><input id="bQty" type="number" inputmode="decimal" min="0" step="any" class="form-control"></div>
-        <div class="col-6"><label class="form-label">Price per unit (Rs)</label><input id="bPrice" type="number" inputmode="decimal" min="0" step="any" class="form-control"></div>
+  <div id="vLogin" class="login px-3">
+    <h1 class="h4 mb-3">KVK Shop admin</h1>
+    <div id="testBanner" class="alert alert-warning py-2 small" hidden>Test mode: passcode is not required.</div>
+    <form id="fLogin">
+      <label class="form-label">Email or phone number</label>
+      <input id="lEmail" type="text" class="form-control mb-3" autocomplete="username" required>
+      <div id="pinWrap">
+        <label class="form-label">Passcode</label>
+        <input id="lPin" type="password" inputmode="numeric" class="form-control mb-1" autocomplete="current-password">
+        <button type="button" id="bForgot" class="btn btn-link btn-sm p-0 mb-3">Forgot passcode?</button>
       </div>
-    </div>
-  </div></div>
-  <div class="dfoot d-flex gap-2 justify-content-end">
-    <button type="button" class="btn btn-light" data-close>Cancel</button><button class="btn btn-g">Update price</button>
+      <button class="btn btn-g w-100">Log in</button>
+    </form>
   </div>
-</form></dialog>
 
-<dialog id="dForm"><form id="fForm">
-  <h2 class="h5 mb-3" id="fTitle"></h2>
-  <div class="row g-2">
-    <div class="col-12 col-sm-6"><label class="form-label">Category</label><select id="cat" class="form-select" required></select></div>
-    <div class="col-12 col-sm-6"><label class="form-label">Type (sub-category)</label><select id="sub" class="form-select"></select><input id="subOther" class="form-control mt-2" placeholder="Specify type" hidden></div>
-    <div class="col-12"><label class="form-label">Name (English)</label><input id="name" class="form-control" required></div>
-    <div class="col-12"><label class="form-label">Variety / Commercial name</label><input id="variety" class="form-control"></div>
-    <div class="col-12"><label class="form-label">Name (Tamil)</label><input id="nameTamil" class="form-control"></div>
-    <div class="col-6"><label class="form-label">Unit</label>
-      <select id="unit" class="form-select" required>
-        <option value="">Select unit</option><option>kgs</option><option>gram</option><option>nos</option><option>liters</option><option>ml</option><option>doses</option><option>packets</option><option>Others</option>
+  <div id="vApp" hidden>
+    <div class="topbar py-2 px-3 d-flex justify-content-between align-items-center">
+      <div><b>KVK Shop admin</b>
+        <div class="small" id="who"></div>
+      </div>
+      <button id="bOut" class="btn btn-sm btn-outline-light">Log out</button>
+    </div>
+    <div class="container pt-3 pb-0" style="max-width: 760px;">
+      <ul class="nav nav-pills gap-2">
+        <li class="nav-item"><button type="button" id="tabP" class="nav-link active">Products</button></li>
+        <li class="nav-item"><button type="button" id="tabE" class="nav-link">Enquiries <span id="enqBadge"
+              class="badge bg-danger" hidden></span></button></li>
+      </ul>
+    </div>
+    <div id="vProd" class="container py-3" style="max-width: 760px;">
+      <div class="d-flex gap-2 mb-3 flex-wrap">
+        <input id="fq" class="form-control" style="flex:1 1 160px" placeholder="Search" aria-label="Search">
+        <select id="fcat" class="form-select" style="flex:0 1 170px" aria-label="Category"></select>
+        <select id="fdisc" class="form-select" style="flex:0 1 190px" aria-label="Discipline" hidden></select>
+        <button id="bAdd" class="btn btn-g">+ Add product</button>
+      </div>
+      <div id="list"></div>
+    </div>
+    <div id="vEnq" class="container py-3" style="max-width: 760px;" hidden>
+      <select id="efStatus" class="form-select mb-3" aria-label="Status">
+        <option value="New" selected>New (to call)</option>
+        <option value="Called">Called</option>
+        <option value="Closed">Closed</option>
+        <option value="">All</option>
       </select>
-      <input id="unitOther" class="form-control mt-2" placeholder="Specify unit" hidden></div>
-    <div class="col-6"><label class="form-label">Low-stock level</label><input id="minStock" type="number" inputmode="decimal" min="0" class="form-control" value="0"></div>
-    <div class="col-12" id="packWrap" hidden><label class="form-label">Each packet contains</label>
-      <div class="d-flex gap-2"><input id="packQty" type="number" inputmode="decimal" min="0" step="any" class="form-control" placeholder="Quantity">
-        <select id="packUnit" class="form-select"><option>gram</option><option>kgs</option><option>liters</option><option>ml</option><option>doses</option></select></div></div>
-    <div class="col-12 newOnly" id="priceSlotF"></div>
-    <div class="col-6 newOnly"><label class="form-label">Opening stock</label><input id="stock" type="number" inputmode="decimal" min="0" step="any" class="form-control"></div>
-    <div class="col-12"><label class="form-label">Description</label><textarea id="description" rows="3" class="form-control"></textarea></div>
-    <div class="col-12 d-flex gap-3 align-items-center photo">
-      <img id="prev" alt="">
-      <div><label class="form-label mb-1">Photo (cropped to 800 x 600 automatically)</label>
-        <input id="file" type="file" accept="image/*" class="form-control"><div class="small text-muted" id="upState"></div></div>
+      <div id="enqList"></div>
     </div>
-    <div class="col-12" id="ownerWrap" hidden><label class="form-label">Contact person (discipline)</label><select id="owner" class="form-select"></select></div>
-    <div class="col-12 form-check ms-2"><input id="featured" type="checkbox" class="form-check-input"><label class="form-check-label" for="featured">Featured (shown first)</label></div>
   </div>
-  <div class="dfoot d-flex gap-2 justify-content-end mt-3">
-    <button type="button" class="btn btn-light" data-close>Cancel</button><button id="fSave" class="btn btn-g">Save product</button>
+
+  <dialog id="dStock">
+    <form id="fStock">
+      <h2 class="h5" id="sTitle"></h2>
+      <p class="text-muted" id="sCur"></p>
+      <div class="btn-group w-100 mb-3" role="group">
+        <input type="radio" class="btn-check" name="st" id="stIn" value="IN" checked><label
+          class="btn btn-outline-success" for="stIn">Stock IN</label>
+        <input type="radio" class="btn-check" name="st" id="stOut" value="OUT"><label class="btn btn-outline-danger"
+          for="stOut">Stock OUT</label>
+      </div>
+      <input id="sQty" type="number" inputmode="decimal" min="0" step="any" class="form-control mb-2"
+        placeholder="Quantity" required>
+      <input id="sRem" class="form-control mb-3" placeholder="Note (buyer name, batch, etc.)">
+      <div class="dfoot d-flex gap-2 justify-content-end">
+        <button type="button" class="btn btn-light" data-close>Cancel</button><button class="btn btn-g">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dPrice">
+    <form id="fPrice">
+      <h2 class="h5" id="pTitle"></h2>
+      <p class="text-muted" id="pCur"></p>
+      <div id="priceSlotP">
+        <div id="priceBox">
+          <label class="form-label">Price type</label>
+          <select id="pType" class="form-select mb-2">
+            <option>Fixed</option>
+            <option>Range</option>
+          </select>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label" id="pLbl">Price (Rs)</label><input id="pVal" type="number"
+                inputmode="decimal" min="0" step="any" class="form-control"></div>
+            <div class="col-6" id="pToWrap" hidden><label class="form-label">To (Rs)</label><input id="pTo"
+                type="number" inputmode="decimal" min="0" step="any" class="form-control"></div>
+          </div>
+          <div id="bulkWrap">
+            <div class="form-check mb-2"><input id="bulkChk" type="checkbox" class="form-check-input"><label
+                class="form-check-label" for="bulkChk">Bulk price (cheaper for larger purchases)</label></div>
+            <div class="row g-2 mb-2" id="bulkFields" hidden>
+              <div class="col-6"><label class="form-label">From quantity</label><input id="bQty" type="number"
+                  inputmode="decimal" min="0" step="any" class="form-control"></div>
+              <div class="col-6"><label class="form-label">Price per unit (Rs)</label><input id="bPrice" type="number"
+                  inputmode="decimal" min="0" step="any" class="form-control"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dfoot d-flex gap-2 justify-content-end">
+        <button type="button" class="btn btn-light" data-close>Cancel</button><button class="btn btn-g">Update
+          price</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dForm">
+    <form id="fForm">
+      <h2 class="h5 mb-3" id="fTitle"></h2>
+      <div class="row g-2">
+        <div class="col-12 col-sm-6"><label class="form-label">Category</label><select id="cat" class="form-select"
+            required></select></div>
+        <div class="col-12 col-sm-6"><label class="form-label">Type (sub-category)</label><select id="sub"
+            class="form-select"></select><input id="subOther" class="form-control mt-2" placeholder="Specify type"
+            hidden></div>
+        <div class="col-12"><label class="form-label">Name (English)</label><input id="name" class="form-control"
+            required></div>
+        <div class="col-12"><label class="form-label">Variety / Commercial name</label><input id="variety"
+            class="form-control"></div>
+        <div class="col-12"><label class="form-label">Name (Tamil)</label><input id="nameTamil" class="form-control">
+        </div>
+        <div class="col-6"><label class="form-label">Unit</label>
+          <select id="unit" class="form-select" required>
+            <option value="">Select unit</option>
+            <option>kgs</option>
+            <option>gram</option>
+            <option>nos</option>
+            <option>liters</option>
+            <option>ml</option>
+            <option>doses</option>
+            <option>packets</option>
+            <option>Others</option>
+          </select>
+          <input id="unitOther" class="form-control mt-2" placeholder="Specify unit" hidden>
+        </div>
+        <div class="col-6"><label class="form-label">Low-stock level</label><input id="minStock" type="number"
+            inputmode="decimal" min="0" class="form-control" value="0"></div>
+        <div class="col-12" id="packWrap" hidden><label class="form-label">Each packet contains</label>
+          <div class="d-flex gap-2"><input id="packQty" type="number" inputmode="decimal" min="0" step="any"
+              class="form-control" placeholder="Quantity">
+            <select id="packUnit" class="form-select">
+              <option>gram</option>
+              <option>kgs</option>
+              <option>liters</option>
+              <option>ml</option>
+              <option>doses</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-12 newOnly" id="priceSlotF"></div>
+        <div class="col-6 newOnly"><label class="form-label">Opening stock</label><input id="stock" type="number"
+            inputmode="decimal" min="0" step="any" class="form-control"></div>
+        <div class="col-12"><label class="form-label">Description</label><textarea id="description" rows="3"
+            class="form-control"></textarea></div>
+        <div class="col-12 d-flex gap-3 align-items-center photo">
+          <img id="prev" alt="">
+          <div><label class="form-label mb-1">Photo (cropped to 800 x 600 automatically)</label>
+            <input id="file" type="file" accept="image/*" class="form-control">
+            <div class="small text-muted" id="upState"></div>
+          </div>
+        </div>
+        <div class="col-12" id="ownerWrap" hidden><label class="form-label">Contact person (discipline)</label><select
+            id="owner" class="form-select"></select></div>
+        <div class="col-12 form-check ms-2"><input id="featured" type="checkbox" class="form-check-input"><label
+            class="form-check-label" for="featured">Featured (shown first)</label></div>
+      </div>
+      <div class="dfoot d-flex gap-2 justify-content-end mt-3">
+        <button type="button" class="btn btn-light" data-close>Cancel</button><button id="fSave" class="btn btn-g">Save
+          product</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dDel">
+    <form id="fDel">
+      <h2 class="h5">Delete product?</h2>
+      <p>This permanently removes <b id="delName"></b> from the sheet, together with its photo. Stock and price history
+        stays in the logs.</p>
+      <div class="dfoot d-flex gap-2 justify-content-end">
+        <button type="button" class="btn btn-light" data-close>Cancel</button><button class="btn btn-danger">Delete
+          permanently</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="busy" class="busy" hidden>
+    <div class="spin" role="status" aria-label="Loading"></div>
   </div>
-</form></dialog>
 
-<dialog id="dDel"><form id="fDel">
-  <h2 class="h5">Delete product?</h2>
-  <p>This permanently removes <b id="delName"></b> from the sheet, together with its photo. Stock and price history stays in the logs.</p>
-  <div class="dfoot d-flex gap-2 justify-content-end">
-    <button type="button" class="btn btn-light" data-close>Cancel</button><button class="btn btn-danger">Delete permanently</button>
-  </div>
-</form></dialog>
+  <div id="toast" hidden></div>
 
-<div id="busy" class="busy" hidden><div class="spin" role="status" aria-label="Loading"></div></div>
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var T = '', me = {}, items = [], cats = [], contacts = [], cur = null, imageId = '', subs = {}, newImage = '';
+      try { T = sessionStorage.getItem('kvkT') || ''; } catch (e) { }
 
-<div id="toast" hidden></div>
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+      var API_URL = 'https://script.google.com/macros/s/AKfycbw1Q9mhxDZJdhoDmVnU62tLq7r5Y0X7zHZqg-AGD8Uk67CFGGcWw1l4pMEJjVW1YxPF/exec';   // the Apps Script /exec URL
+      var pending = 0, busyT;
+      function busy(d) {          // spinner overlay while anything is loading
+        pending += d; clearTimeout(busyT);
+        if (pending > 0) busyT = setTimeout(function () { $('busy').hidden = false; }, 150); else $('busy').hidden = true;
+      }
+      function run(fn) {
+        var a = Array.prototype.slice.call(arguments, 1);
+        busy(1);
+        return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: a }) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (!d.ok) throw new Error(d.error || 'Something went wrong.'); return d.data; })
+          .then(function (v) { busy(-1); return v; }, function (e) { busy(-1); throw e; });
+      }
+      function toast(msg, err) {
+        var t = $('toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.hidden = false;
+        clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 3500);
+      }
+      function fail(e) {
+        var m = String((e && e.message) || e).replace(/^(Error|Exception):\s*/, '');
+        if (/Session expired/.test(m)) { logout(true); }
+        toast(m, true);
+      }
+      function show(v) { ['vLogin', 'vApp'].forEach(function (x) { $(x).hidden = x !== v; }); }
+      function logout(silent) {
+        T = ''; try { sessionStorage.removeItem('kvkT'); } catch (e) { }
+        show('vLogin'); $('lPin').value = '';
+      }
+      function thumb(id, sz) { var m = String(id || '').match(/[-\w]{25,}/); return m ? 'https://lh3.googleusercontent.com/d/' + m[0] + '=w' + sz : ''; }
+      function byId(id) { return items.filter(function (p) { return p.id === id; })[0]; }
+      function ownerName(cid) { var c = contacts.filter(function (x) { return x.id === cid; })[0]; return c ? (c.desig || c.name) : ''; }
 
-<script>
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var T = '', me = {}, items = [], cats = [], contacts = [], cur = null, imageId = '', subs = {}, newImage = '';
-  try { T = sessionStorage.getItem('kvkT') || ''; } catch (e) {}
+      function rs(n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); }
+      function priceText(p) {
+        var t = p.priceType === 'Range' ? rs(p.price) + ' - ' + rs(p.priceTo) : rs(p.price);
+        if (p.unit) t += ' / ' + (p.unit === 'packets' ? 'packet' : p.unit) + (p.packQty ? ' (' + p.packQty + ' ' + p.packUnit + ')' : '');
+        if (p.bulkQty > 0) t += ' | ' + rs(p.bulkPrice) + ' for ' + p.bulkQty + '+';
+        return t;
+      }
+      function byName(a, b) { return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }); }
 
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var API_URL = 'https://script.google.com/macros/s/AKfycbw1Q9mhxDZJdhoDmVnU62tLq7r5Y0X7zHZqg-AGD8Uk67CFGGcWw1l4pMEJjVW1YxPF/exec';   // the Apps Script /exec URL
-  var pending = 0, busyT;
-  function busy(d) {          // spinner overlay while anything is loading
-    pending += d; clearTimeout(busyT);
-    if (pending > 0) busyT = setTimeout(function () { $('busy').hidden = false; }, 150); else $('busy').hidden = true;
-  }
-  function run(fn) {
-    var a = Array.prototype.slice.call(arguments, 1);
-    busy(1);
-    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: a }) })
-      .then(function (r) { return r.json(); })
-      .then(function (d) { if (!d.ok) throw new Error(d.error || 'Something went wrong.'); return d.data; })
-      .then(function (v) { busy(-1); return v; }, function (e) { busy(-1); throw e; });
-  }
-  function toast(msg, err) {
-    var t = $('toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.hidden = false;
-    clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 3500);
-  }
-  function fail(e) {
-    var m = String((e && e.message) || e).replace(/^(Error|Exception):\s*/, '');
-    if (/Session expired/.test(m)) { logout(true); }
-    toast(m, true);
-  }
-  function show(v) { ['vLogin', 'vApp'].forEach(function (x) { $(x).hidden = x !== v; }); }
-  function logout(silent) {
-    T = ''; try { sessionStorage.removeItem('kvkT'); } catch (e) {}
-    show('vLogin'); $('lPin').value = '';
-  }
-  function thumb(id, sz) { var m = String(id || '').match(/[-\w]{25,}/); return m ? 'https://lh3.googleusercontent.com/d/' + m[0] + '=w' + sz : ''; }
-  function byId(id) { return items.filter(function (p) { return p.id === id; })[0]; }
-  function ownerName(cid) { var c = contacts.filter(function (x) { return x.id === cid; })[0]; return c ? (c.desig || c.name) : ''; }
+      /* enquiries */
+      var enqs = [], enqLoaded = false;
+      function showTab(t) {
+        $('vProd').hidden = t !== 'P'; $('vEnq').hidden = t !== 'E';
+        $('tabP').classList.toggle('active', t === 'P'); $('tabE').classList.toggle('active', t === 'E');
+        if (t === 'E') loadEnq();
+      }
+      function loadEnq() { return run('adm_enquiries', T).then(function (d) { enqs = d; renderEnq(); }).catch(fail); }
+      function renderEnq() {
+        var f = $('efStatus').value;
+        var list = enqs.filter(function (x) { return !f || x.status === f; });
+        var n = enqs.filter(function (x) { return x.status === 'New'; }).length;
+        $('enqBadge').textContent = n; $('enqBadge').hidden = !n;
+        $('enqList').innerHTML = list.length ? list.map(ecard).join('') : '<p class="text-center text-muted py-5">No enquiries here.</p>';
+      }
+      function ecard(x) {
+        var cls = x.status === 'New' ? 'bg-danger' : (x.status === 'Called' ? 'bg-warning text-dark' : 'bg-success');
+        return '<div class="pc" data-row="' + x.row + '"><div class="pi"><b>' + esc(x.productName) + '</b>' +
+          '<div class="small text-muted">' + esc(x.date) + (me.role === 'Admin' ? ' / ' + esc(ownerName(x.contactId)) : '') + '</div>' +
+          '<div>' + esc(x.name) + ' &middot; <a href="tel:+91' + esc(x.phone) + '">' + esc(x.phone) + '</a> <span class="badge ' + cls + '">' + esc(x.status) + '</span></div>' +
+          (x.message ? '<div class="small mt-1">' + esc(x.message) + '</div>' : '') +
+          '<div class="act">' +
+          (x.status !== 'Called' ? '<button class="btn btn-sm btn-outline-warning" data-s="Called">Called</button>' : '') +
+          (x.status !== 'Closed' ? '<button class="btn btn-sm btn-outline-success" data-s="Closed">Closed</button>' : '') +
+          (x.status !== 'New' ? '<button class="btn btn-sm btn-outline-secondary" data-s="New">Reopen</button>' : '') +
+          '</div></div></div>';
+      }
+      $('tabP').onclick = function () { showTab('P'); };
+      $('tabE').onclick = function () { showTab('E'); };
+      $('efStatus').onchange = renderEnq;
+      $('enqList').onclick = function (e) {
+        var b = e.target.closest('[data-s]'); if (!b) return;
+        var row = b.closest('.pc').getAttribute('data-row');
+        var x = enqs.filter(function (q) { return String(q.row) === row; })[0]; if (!x) return;
+        var st = b.getAttribute('data-s');
+        run('adm_enquiryStatus', T, x.row, x.productId, x.phone, st)
+          .then(function () { x.status = st; renderEnq(); toast('Marked ' + st + '.'); })
+          .catch(function (er) { fail(er); loadEnq(); });
+      };
 
-  function rs(n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); }
-  function priceText(p) {
-    var t = p.priceType === 'Range' ? rs(p.price) + ' - ' + rs(p.priceTo) : rs(p.price);
-    if (p.unit) t += ' / ' + (p.unit === 'packets' ? 'packet' : p.unit) + (p.packQty ? ' (' + p.packQty + ' ' + p.packUnit + ')' : '');
-    if (p.bulkQty > 0) t += ' | ' + rs(p.bulkPrice) + ' for ' + p.bulkQty + '+';
-    return t;
-  }
-  function byName(a, b) { return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }); }
+      /* login */
+      $('fLogin').onsubmit = function (e) {
+        e.preventDefault();
+        run('adm_login', $('lEmail').value, $('lPin').value).then(function (r) {
+          T = r.token; try { sessionStorage.setItem('kvkT', T); } catch (x) { }
+          load();
+        }).catch(fail);
+      };
+      $('bOut').onclick = function () { logout(); };
+      $('bForgot').onclick = function () { run('adm_forgot', $('lEmail').value).then(function (m) { toast(m); }).catch(fail); };
 
-  /* enquiries */
-  var enqs = [], enqLoaded = false;
-  function showTab(t) {
-    $('vProd').hidden = t !== 'P'; $('vEnq').hidden = t !== 'E';
-    $('tabP').classList.toggle('active', t === 'P'); $('tabE').classList.toggle('active', t === 'E');
-    if (t === 'E') loadEnq();
-  }
-  function loadEnq() { return run('adm_enquiries', T).then(function (d) { enqs = d; renderEnq(); }).catch(fail); }
-  function renderEnq() {
-    var f = $('efStatus').value;
-    var list = enqs.filter(function (x) { return !f || x.status === f; });
-    var n = enqs.filter(function (x) { return x.status === 'New'; }).length;
-    $('enqBadge').textContent = n; $('enqBadge').hidden = !n;
-    $('enqList').innerHTML = list.length ? list.map(ecard).join('') : '<p class="text-center text-muted py-5">No enquiries here.</p>';
-  }
-  function ecard(x) {
-    var cls = x.status === 'New' ? 'bg-danger' : (x.status === 'Called' ? 'bg-warning text-dark' : 'bg-success');
-    return '<div class="pc" data-row="' + x.row + '"><div class="pi"><b>' + esc(x.productName) + '</b>' +
-      '<div class="small text-muted">' + esc(x.date) + (me.role === 'Admin' ? ' / ' + esc(ownerName(x.contactId)) : '') + '</div>' +
-      '<div>' + esc(x.name) + ' &middot; <a href="tel:+91' + esc(x.phone) + '">' + esc(x.phone) + '</a> <span class="badge ' + cls + '">' + esc(x.status) + '</span></div>' +
-      (x.message ? '<div class="small mt-1">' + esc(x.message) + '</div>' : '') +
-      '<div class="act">' +
-      (x.status !== 'Called' ? '<button class="btn btn-sm btn-outline-warning" data-s="Called">Called</button>' : '') +
-      (x.status !== 'Closed' ? '<button class="btn btn-sm btn-outline-success" data-s="Closed">Closed</button>' : '') +
-      (x.status !== 'New' ? '<button class="btn btn-sm btn-outline-secondary" data-s="New">Reopen</button>' : '') +
-      '</div></div></div>';
-  }
-  $('tabP').onclick = function () { showTab('P'); };
-  $('tabE').onclick = function () { showTab('E'); };
-  $('efStatus').onchange = renderEnq;
-  $('enqList').onclick = function (e) {
-    var b = e.target.closest('[data-s]'); if (!b) return;
-    var row = b.closest('.pc').getAttribute('data-row');
-    var x = enqs.filter(function (q) { return String(q.row) === row; })[0]; if (!x) return;
-    var st = b.getAttribute('data-s');
-    run('adm_enquiryStatus', T, x.row, x.productId, x.phone, st)
-      .then(function () { x.status = st; renderEnq(); toast('Marked ' + st + '.'); })
-      .catch(function (er) { fail(er); loadEnq(); });
-  };
+      /* list */
+      function load() {
+        return run('adm_list', T).then(function (d) {
+          var pc = $('fcat').value, pd = $('fdisc').value;
+          me = d.me; items = d.items; cats = d.categories; contacts = d.contacts; subs = d.subs || {};
+          $('who').textContent = (me.desig || me.name) + (me.role === 'Admin' ? ' (Admin)' : '');
+          $('fcat').innerHTML = '<option value="">All categories</option>' + cats.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+          $('cat').innerHTML = '<option value="">Select category</option>' + cats.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+          $('owner').innerHTML = '<option value="">Select discipline</option>' + contacts.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.desig || c.name) + '</option>'; }).join('');
+          $('ownerWrap').hidden = me.role !== 'Admin';
+          $('fdisc').hidden = me.role !== 'Admin';
+          $('owner').required = me.role === 'Admin';
+          $('fdisc').innerHTML = '<option value="">All disciplines</option>' + contacts.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.desig || c.name) + '</option>'; }).join('');
+          $('fcat').value = pc; $('fdisc').value = pd;
+          show('vApp'); render();
+          if (!enqLoaded) { enqLoaded = true; loadEnq(); }   // fills the New-enquiries badge
+        }).catch(fail);
+      }
+      function render() {
+        var q = $('fq').value.trim().toLowerCase(), c = $('fcat').value, dsc = $('fdisc').value;
+        var list = items.filter(function (p) {
+          return (!c || p.category === c) && (!dsc || p.contactId === dsc) && (!q || (p.name + ' ' + p.nameTamil + ' ' + p.sub).toLowerCase().indexOf(q) >= 0);
+        }).sort(function (a, b) { return a.featured !== b.featured ? (a.featured ? -1 : 1) : byName(a, b); });
+        $('list').innerHTML = list.length ? list.map(card).join('') :
+          '<p class="text-center text-muted py-5">' + (items.length ? 'No products match.' : 'No products yet. Tap "+ Add product".') + '</p>';
+      }
+      function card(p) {
+        var low = p.stock <= 0 ? 'bg-danger' : (p.minStock > 0 && p.stock <= p.minStock ? 'bg-warning text-dark' : 'bg-success');
+        return '<div class="pc' + (p.status === 'Hidden' ? ' hid' : '') + '" data-id="' + esc(p.id) + '">' +
+          '<img alt="" src="' + esc(thumb(p.imageId, 200)) + '" onerror="this.removeAttribute(\'src\')">' +
+          '<div class="pi"><b>' + esc(p.name) + '</b>' + (p.variety ? '<div class="small">' + esc(p.variety) + '</div>' : '') +
+          '<div class="small text-muted">' + esc(p.category) + (p.sub ? ' / ' + esc(p.sub) : '') + (me.role === 'Admin' ? ' / ' + esc(ownerName(p.contactId)) : '') + '</div>' +
+          '<div>' + esc(priceText(p)) + ' <span class="badge ' + low + '">Stock ' + esc(p.stock) + '</span>' +
+          (p.status === 'Hidden' ? ' <span class="badge bg-secondary">Hidden</span>' : '') + '</div>' +
+          '<div class="act">' +
+          '<button class="btn btn-sm btn-outline-success" data-a="stock">Stock</button>' +
+          '<button class="btn btn-sm btn-outline-success" data-a="price">Price</button>' +
+          '<button class="btn btn-sm btn-outline-secondary" data-a="edit">Edit</button>' +
+          '<button class="btn btn-sm btn-outline-secondary" data-a="vis">' + (p.status === 'Hidden' ? 'Show' : 'Hide') + '</button>' +
+          '<button class="btn btn-sm btn-outline-danger" data-a="del">Delete</button>' +
+          '</div></div></div>';
+      }
+      $('fq').oninput = render; $('fcat').onchange = render; $('fdisc').onchange = render;
 
-  /* login */
-  $('fLogin').onsubmit = function (e) {
-    e.preventDefault();
-    run('adm_login', $('lEmail').value, $('lPin').value).then(function (r) {
-      T = r.token; try { sessionStorage.setItem('kvkT', T); } catch (x) {}
-      load();
-    }).catch(fail);
-  };
-  $('bOut').onclick = function () { logout(); };
-  $('bForgot').onclick = function () { run('adm_forgot', $('lEmail').value).then(function (m) { toast(m); }).catch(fail); };
+      $('list').onclick = function (e) {
+        var b = e.target.closest('[data-a]'); if (!b) return;
+        cur = byId(b.closest('.pc').getAttribute('data-id')); if (!cur) return;
+        var a = b.getAttribute('data-a');
+        if (a === 'stock') { $('sTitle').textContent = cur.name; $('sCur').textContent = 'Current stock: ' + cur.stock + ' ' + cur.unit; $('fStock').reset(); $('dStock').showModal(); }
+        if (a === 'price') { $('pTitle').textContent = cur.name; $('pCur').textContent = 'Current: ' + priceText(cur); placePrice('P'); setPrice(cur); $('dPrice').showModal(); }
+        if (a === 'edit') openForm(cur);
+        if (a === 'del') { $('delName').textContent = cur.name; $('dDel').showModal(); }
+        if (a === 'vis') {
+          var ns = cur.status === 'Hidden' ? 'Active' : 'Hidden';
+          run('adm_setStatus', T, cur.id, ns).then(function () { cur.status = ns; render(); toast(ns === 'Hidden' ? 'Hidden from the website.' : 'Visible on the website.'); }).catch(fail);
+        }
+      };
+      Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.onclick = function () { b.closest('dialog').close(); }; });
 
-  /* list */
-  function load() {
-    return run('adm_list', T).then(function (d) {
-      var pc = $('fcat').value, pd = $('fdisc').value;
-      me = d.me; items = d.items; cats = d.categories; contacts = d.contacts; subs = d.subs || {};
-      $('who').textContent = (me.desig || me.name) + (me.role === 'Admin' ? ' (Admin)' : '');
-      $('fcat').innerHTML = '<option value="">All categories</option>' + cats.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
-      $('cat').innerHTML = '<option value="">Select category</option>' + cats.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
-      $('owner').innerHTML = '<option value="">Select discipline</option>' + contacts.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.desig || c.name) + '</option>'; }).join('');
-      $('ownerWrap').hidden = me.role !== 'Admin';
-      $('fdisc').hidden = me.role !== 'Admin';
-      $('owner').required = me.role === 'Admin';
-      $('fdisc').innerHTML = '<option value="">All disciplines</option>' + contacts.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.desig || c.name) + '</option>'; }).join('');
-      $('fcat').value = pc; $('fdisc').value = pd;
-      show('vApp'); render();
-      if (!enqLoaded) { enqLoaded = true; loadEnq(); }   // fills the New-enquiries badge
-    }).catch(fail);
-  }
-  function render() {
-    var q = $('fq').value.trim().toLowerCase(), c = $('fcat').value, dsc = $('fdisc').value;
-    var list = items.filter(function (p) {
-      return (!c || p.category === c) && (!dsc || p.contactId === dsc) && (!q || (p.name + ' ' + p.nameTamil + ' ' + p.sub).toLowerCase().indexOf(q) >= 0);
-    }).sort(function (a, b) { return a.featured !== b.featured ? (a.featured ? -1 : 1) : byName(a, b); });
-    $('list').innerHTML = list.length ? list.map(card).join('') :
-      '<p class="text-center text-muted py-5">' + (items.length ? 'No products match.' : 'No products yet. Tap "+ Add product".') + '</p>';
-  }
-  function card(p) {
-    var low = p.stock <= 0 ? 'bg-danger' : (p.minStock > 0 && p.stock <= p.minStock ? 'bg-warning text-dark' : 'bg-success');
-    return '<div class="pc' + (p.status === 'Hidden' ? ' hid' : '') + '" data-id="' + esc(p.id) + '">' +
-      '<img alt="" src="' + esc(thumb(p.imageId, 200)) + '" onerror="this.removeAttribute(\'src\')">' +
-      '<div class="pi"><b>' + esc(p.name) + '</b>' + (p.variety ? '<div class="small">' + esc(p.variety) + '</div>' : '') +
-      '<div class="small text-muted">' + esc(p.category) + (p.sub ? ' / ' + esc(p.sub) : '') + (me.role === 'Admin' ? ' / ' + esc(ownerName(p.contactId)) : '') + '</div>' +
-      '<div>' + esc(priceText(p)) + ' <span class="badge ' + low + '">Stock ' + esc(p.stock) + '</span>' +
-      (p.status === 'Hidden' ? ' <span class="badge bg-secondary">Hidden</span>' : '') + '</div>' +
-      '<div class="act">' +
-      '<button class="btn btn-sm btn-outline-success" data-a="stock">Stock</button>' +
-      '<button class="btn btn-sm btn-outline-success" data-a="price">Price</button>' +
-      '<button class="btn btn-sm btn-outline-secondary" data-a="edit">Edit</button>' +
-      '<button class="btn btn-sm btn-outline-secondary" data-a="vis">' + (p.status === 'Hidden' ? 'Show' : 'Hide') + '</button>' +
-      '<button class="btn btn-sm btn-outline-danger" data-a="del">Delete</button>' +
-      '</div></div></div>';
-  }
-  $('fq').oninput = render; $('fcat').onchange = render; $('fdisc').onchange = render;
+      /* stock + price */
+      $('fStock').onsubmit = function (e) {
+        e.preventDefault();
+        var type = document.querySelector('input[name=st]:checked').value;
+        run('adm_stock', T, cur.id, type, $('sQty').value, $('sRem').value).then(function (bal) {
+          cur.stock = bal; $('dStock').close(); render(); toast('Stock is now ' + bal + '.');
+        }).catch(fail);
+      };
+      $('fPrice').onsubmit = function (e) {
+        e.preventDefault();
+        run('adm_price', T, cur.id, readPrice()).then(function (r) {
+          Object.assign(cur, r); $('dPrice').close(); render(); toast('Price updated.');
+        }).catch(fail);
+      };
 
-  $('list').onclick = function (e) {
-    var b = e.target.closest('[data-a]'); if (!b) return;
-    cur = byId(b.closest('.pc').getAttribute('data-id')); if (!cur) return;
-    var a = b.getAttribute('data-a');
-    if (a === 'stock') { $('sTitle').textContent = cur.name; $('sCur').textContent = 'Current stock: ' + cur.stock + ' ' + cur.unit; $('fStock').reset(); $('dStock').showModal(); }
-    if (a === 'price') { $('pTitle').textContent = cur.name; $('pCur').textContent = 'Current: ' + priceText(cur); placePrice('P'); setPrice(cur); $('dPrice').showModal(); }
-    if (a === 'edit') openForm(cur);
-    if (a === 'del') { $('delName').textContent = cur.name; $('dDel').showModal(); }
-    if (a === 'vis') {
-      var ns = cur.status === 'Hidden' ? 'Active' : 'Hidden';
-      run('adm_setStatus', T, cur.id, ns).then(function () { cur.status = ns; render(); toast(ns === 'Hidden' ? 'Hidden from the website.' : 'Visible on the website.'); }).catch(fail);
-    }
-  };
-  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.onclick = function () { b.closest('dialog').close(); }; });
+      /* unit dropdown (kgs, nos, liters, doses, Others + specify) */
+      var UNITS = ['kgs', 'gram', 'nos', 'liters', 'ml', 'doses', 'packets'];
 
-  /* stock + price */
-  $('fStock').onsubmit = function (e) {
-    e.preventDefault();
-    var type = document.querySelector('input[name=st]:checked').value;
-    run('adm_stock', T, cur.id, type, $('sQty').value, $('sRem').value).then(function (bal) {
-      cur.stock = bal; $('dStock').close(); render(); toast('Stock is now ' + bal + '.');
-    }).catch(fail);
-  };
-  $('fPrice').onsubmit = function (e) {
-    e.preventDefault();
-    run('adm_price', T, cur.id, readPrice()).then(function (r) {
-      Object.assign(cur, r); $('dPrice').close(); render(); toast('Price updated.');
-    }).catch(fail);
-  };
+      /* packet contents */
+      function togglePack() { $('packWrap').hidden = $('unit').value !== 'packets'; }
 
-  /* unit dropdown (kgs, nos, liters, doses, Others + specify) */
-  var UNITS = ['kgs', 'gram', 'nos', 'liters', 'ml', 'doses', 'packets'];
+      /* price block (moved between the Price dialog and the Add form) */
+      function placePrice(w) { $('priceSlot' + w).appendChild($('priceBox')); }
+      function togglePrice() {
+        var r = $('pType').value === 'Range';
+        $('pToWrap').hidden = !r; $('pLbl').textContent = r ? 'From (Rs)' : 'Price (Rs)';
+        $('bulkWrap').hidden = r; $('bulkFields').hidden = r || !$('bulkChk').checked;
+      }
+      function setPrice(p) {
+        $('pType').value = p ? p.priceType : 'Fixed'; $('pVal').value = p ? p.price : '';
+        $('pTo').value = p && p.priceTo !== '' ? p.priceTo : '';
+        $('bulkChk').checked = !!(p && p.bulkQty > 0); $('bQty').value = p && p.bulkQty ? p.bulkQty : ''; $('bPrice').value = p && p.bulkQty ? p.bulkPrice : '';
+        togglePrice();
+      }
+      function readPrice() {
+        return { type: $('pType').value, price: $('pVal').value, priceTo: $('pTo').value, bulkQty: $('bulkChk').checked ? $('bQty').value : '', bulkPrice: $('bPrice').value };
+      }
+      $('pType').onchange = togglePrice; $('bulkChk').onchange = togglePrice;
 
-  /* packet contents */
-  function togglePack() { $('packWrap').hidden = $('unit').value !== 'packets'; }
+      /* sub-category dropdown: types already used in the chosen category + Others */
+      function fillSubs(sel) {
+        var l = (subs[$('cat').value] || []).slice();
+        if (sel && l.indexOf(sel) < 0) l.push(sel);
+        l.sort();
+        $('sub').innerHTML = '<option value="">Select type</option>' + l.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('') + '<option value="__o">Others (specify)</option>';
+        $('sub').value = sel || ''; $('subOther').hidden = true; $('subOther').required = false; $('subOther').value = '';
+      }
+      function getSub() { return $('sub').value === '__o' ? $('subOther').value.trim() : $('sub').value; }
+      $('sub').onchange = function () { var o = $('sub').value === '__o'; $('subOther').hidden = !o; $('subOther').required = o; };
+      $('cat').onchange = function () { fillSubs(''); };
+      function toggleUnit() {
+        var o = $('unit').value === 'Others';
+        $('unitOther').hidden = !o; $('unitOther').required = o;
+        if (!o) $('unitOther').value = '';
+        togglePack();
+      }
+      function setUnit(v) {
+        if (!v) $('unit').value = '';
+        else if (UNITS.indexOf(v) >= 0) $('unit').value = v;
+        else { $('unit').value = 'Others'; $('unitOther').value = v; }
+        $('unitOther').hidden = $('unit').value !== 'Others'; $('unitOther').required = $('unit').value === 'Others';
+        togglePack();
+      }
+      function getUnit() { return $('unit').value === 'Others' ? $('unitOther').value.trim() : $('unit').value; }
+      $('unit').onchange = toggleUnit;
 
-  /* price block (moved between the Price dialog and the Add form) */
-  function placePrice(w) { $('priceSlot' + w).appendChild($('priceBox')); }
-  function togglePrice() {
-    var r = $('pType').value === 'Range';
-    $('pToWrap').hidden = !r; $('pLbl').textContent = r ? 'From (Rs)' : 'Price (Rs)';
-    $('bulkWrap').hidden = r; $('bulkFields').hidden = r || !$('bulkChk').checked;
-  }
-  function setPrice(p) {
-    $('pType').value = p ? p.priceType : 'Fixed'; $('pVal').value = p ? p.price : '';
-    $('pTo').value = p && p.priceTo !== '' ? p.priceTo : '';
-    $('bulkChk').checked = !!(p && p.bulkQty > 0); $('bQty').value = p && p.bulkQty ? p.bulkQty : ''; $('bPrice').value = p && p.bulkQty ? p.bulkPrice : '';
-    togglePrice();
-  }
-  function readPrice() {
-    return { type: $('pType').value, price: $('pVal').value, priceTo: $('pTo').value, bulkQty: $('bulkChk').checked ? $('bQty').value : '', bulkPrice: $('bPrice').value };
-  }
-  $('pType').onchange = togglePrice; $('bulkChk').onchange = togglePrice;
+      /* add / edit */
+      function openForm(p) {
+        cur = p; imageId = p ? p.imageId : ''; newImage = '';
+        $('fForm').reset();
+        setUnit(p ? p.unit : '');
+        $('fTitle').textContent = p ? 'Edit product' : 'Add product';
+        Array.prototype.forEach.call(document.querySelectorAll('.newOnly'), function (n) { n.hidden = !!p; });
+        if (p) {
+          ['cat:category', 'name:name', 'nameTamil:nameTamil', 'variety:variety', 'minStock:minStock', 'description:description']
+            .forEach(function (m) { var s = m.split(':'); $(s[0]).value = p[s[1]]; });
+          $('featured').checked = p.featured; $('owner').value = p.contactId;
+        } else { $('owner').value = ''; }
+        fillSubs(p ? p.sub : '');
+        $('packQty').value = p && p.packQty ? p.packQty : ''; $('packUnit').value = p && p.packUnit ? p.packUnit : 'gram'; togglePack();
+        if (!p) { placePrice('F'); setPrice(null); }
+        $('prev').src = imageId ? thumb(imageId, 200) : ''; $('upState').textContent = '';
+        $('dForm').showModal();
+      }
+      $('bAdd').onclick = function () { openForm(null); };
 
-  /* sub-category dropdown: types already used in the chosen category + Others */
-  function fillSubs(sel) {
-    var l = (subs[$('cat').value] || []).slice();
-    if (sel && l.indexOf(sel) < 0) l.push(sel);
-    l.sort();
-    $('sub').innerHTML = '<option value="">Select type</option>' + l.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('') + '<option value="__o">Others (specify)</option>';
-    $('sub').value = sel || ''; $('subOther').hidden = true; $('subOther').required = false; $('subOther').value = '';
-  }
-  function getSub() { return $('sub').value === '__o' ? $('subOther').value.trim() : $('sub').value; }
-  $('sub').onchange = function () { var o = $('sub').value === '__o'; $('subOther').hidden = !o; $('subOther').required = o; };
-  $('cat').onchange = function () { fillSubs(''); };
-  function toggleUnit() {
-    var o = $('unit').value === 'Others';
-    $('unitOther').hidden = !o; $('unitOther').required = o;
-    if (!o) $('unitOther').value = '';
-    togglePack();
-  }
-  function setUnit(v) {
-    if (!v) $('unit').value = '';
-    else if (UNITS.indexOf(v) >= 0) $('unit').value = v;
-    else { $('unit').value = 'Others'; $('unitOther').value = v; }
-    $('unitOther').hidden = $('unit').value !== 'Others'; $('unitOther').required = $('unit').value === 'Others';
-    togglePack();
-  }
-  function getUnit() { return $('unit').value === 'Others' ? $('unitOther').value.trim() : $('unit').value; }
-  $('unit').onchange = toggleUnit;
+      $('file').onchange = function () {
+        var f = this.files[0]; if (!f) return;
+        $('upState').textContent = 'Preparing photo...'; $('fSave').disabled = true;
+        var img = new Image();
+        img.onload = function () {
+          var c = document.createElement('canvas'); c.width = 800; c.height = 600;
+          var r = Math.max(800 / img.width, 600 / img.height), w = img.width * r, h = img.height * r;
+          c.getContext('2d').drawImage(img, (800 - w) / 2, (600 - h) / 2, w, h);
+          var url = c.toDataURL('image/jpeg', 0.8);
+          $('prev').src = url; $('upState').textContent = 'Uploading...';
+          run('adm_upload', T, url.split(',')[1], 'image/jpeg', ($('name').value || 'product') + '.jpg').then(function (id) {
+            if (newImage) run('adm_discardImage', T, newImage).catch(function () { });   // an earlier unsaved upload
+            newImage = id; imageId = id; $('upState').textContent = 'Photo uploaded.';
+          }).catch(function (e) { $('upState').textContent = ''; fail(e); }).then(function () { $('fSave').disabled = false; });
+        };
+        img.onerror = function () { $('upState').textContent = ''; $('fSave').disabled = false; toast('Could not read that image.', true); };
+        img.src = URL.createObjectURL(f);
+      };
 
-  /* add / edit */
-  function openForm(p) {
-    cur = p; imageId = p ? p.imageId : ''; newImage = '';
-    $('fForm').reset();
-    setUnit(p ? p.unit : '');
-    $('fTitle').textContent = p ? 'Edit product' : 'Add product';
-    Array.prototype.forEach.call(document.querySelectorAll('.newOnly'), function (n) { n.hidden = !!p; });
-    if (p) {
-      ['cat:category', 'name:name', 'nameTamil:nameTamil', 'variety:variety', 'minStock:minStock', 'description:description']
-        .forEach(function (m) { var s = m.split(':'); $(s[0]).value = p[s[1]]; });
-      $('featured').checked = p.featured; $('owner').value = p.contactId;
-    } else { $('owner').value = ''; }
-    fillSubs(p ? p.sub : '');
-    $('packQty').value = p && p.packQty ? p.packQty : ''; $('packUnit').value = p && p.packUnit ? p.packUnit : 'gram'; togglePack();
-    if (!p) { placePrice('F'); setPrice(null); }
-    $('prev').src = imageId ? thumb(imageId, 200) : ''; $('upState').textContent = '';
-    $('dForm').showModal();
-  }
-  $('bAdd').onclick = function () { openForm(null); };
+      $('fDel').onsubmit = function (e) {
+        e.preventDefault();
+        run('adm_deleteProduct', T, cur.id).then(function () { $('dDel').close(); toast('Product deleted.'); return load(); }).catch(fail);
+      };
 
-  $('file').onchange = function () {
-    var f = this.files[0]; if (!f) return;
-    $('upState').textContent = 'Preparing photo...'; $('fSave').disabled = true;
-    var img = new Image();
-    img.onload = function () {
-      var c = document.createElement('canvas'); c.width = 800; c.height = 600;
-      var r = Math.max(800 / img.width, 600 / img.height), w = img.width * r, h = img.height * r;
-      c.getContext('2d').drawImage(img, (800 - w) / 2, (600 - h) / 2, w, h);
-      var url = c.toDataURL('image/jpeg', 0.8);
-      $('prev').src = url; $('upState').textContent = 'Uploading...';
-      run('adm_upload', T, url.split(',')[1], 'image/jpeg', ($('name').value || 'product') + '.jpg').then(function (id) {
-        if (newImage) run('adm_discardImage', T, newImage).catch(function () {});   // an earlier unsaved upload
-        newImage = id; imageId = id; $('upState').textContent = 'Photo uploaded.';
-      }).catch(function (e) { $('upState').textContent = ''; fail(e); }).then(function () { $('fSave').disabled = false; });
-    };
-    img.onerror = function () { $('upState').textContent = ''; $('fSave').disabled = false; toast('Could not read that image.', true); };
-    img.src = URL.createObjectURL(f);
-  };
+      $('dForm').addEventListener('close', function () {   // cancelled: remove a photo that was uploaded but not saved
+        if (newImage) { run('adm_discardImage', T, newImage).catch(function () { }); newImage = ''; }
+      });
 
-  $('fDel').onsubmit = function (e) {
-    e.preventDefault();
-    run('adm_deleteProduct', T, cur.id).then(function () { $('dDel').close(); toast('Product deleted.'); return load(); }).catch(fail);
-  };
+      $('fForm').onsubmit = function (e) {
+        e.preventDefault();
+        var d = {
+          id: cur ? cur.id : '', category: $('cat').value, sub: getSub(), name: $('name').value, nameTamil: $('nameTamil').value, variety: $('variety').value,
+          unit: getUnit(), minStock: $('minStock').value, description: $('description').value, imageId: imageId,
+          featured: $('featured').checked, contactId: me.role === 'Admin' ? $('owner').value : '',
+          stock: $('stock').value, packQty: $('packQty').value, packUnit: $('packUnit').value
+        };
+        if (!cur) Object.assign(d, readPrice());
+        $('fSave').disabled = true;
+        run('adm_saveProduct', T, d).then(function () { newImage = ''; $('dForm').close(); toast('Saved.'); return load(); })
+          .catch(fail).then(function () { $('fSave').disabled = false; });
+      };
 
-  $('dForm').addEventListener('close', function () {   // cancelled: remove a photo that was uploaded but not saved
-    if (newImage) { run('adm_discardImage', T, newImage).catch(function () {}); newImage = ''; }
-  });
+      run('adm_config').then(function (c) {
+        if (!c.requirePin) {
+          $('pinWrap').hidden = true; $('lPin').required = false;
+          $('testBanner').hidden = false;
+        }
+      }).catch(function () {
+        toast('Cannot reach the server. Check API_URL in this page and that the latest Apps Script version is deployed.', true);
+      });
 
-  $('fForm').onsubmit = function (e) {
-    e.preventDefault();
-    var d = {
-      id: cur ? cur.id : '', category: $('cat').value, sub: getSub(), name: $('name').value, nameTamil: $('nameTamil').value, variety: $('variety').value,
-      unit: getUnit(), minStock: $('minStock').value, description: $('description').value, imageId: imageId,
-      featured: $('featured').checked, contactId: me.role === 'Admin' ? $('owner').value : '',
-      stock: $('stock').value, packQty: $('packQty').value, packUnit: $('packUnit').value
-    };
-    if (!cur) Object.assign(d, readPrice());
-    $('fSave').disabled = true;
-    run('adm_saveProduct', T, d).then(function () { newImage = ''; $('dForm').close(); toast('Saved.'); return load(); })
-      .catch(fail).then(function () { $('fSave').disabled = false; });
-  };
-
-  run('adm_config').then(function (c) {
-    if (!c.requirePin) {
-      $('pinWrap').hidden = true; $('lPin').required = false;
-      $('testBanner').hidden = false;
-    }
-  }).catch(function () {
-    toast('Cannot reach the server. Check API_URL in this page and that the latest Apps Script version is deployed.', true);
-  });
-
-  if (T) load(); else show('vLogin');
-})();
-</script>
+      if (T) load(); else show('vLogin');
+    })();
+  </script>
 </body>
+
 </html>
