@@ -280,6 +280,21 @@
       </div>
       <button class="btn btn-g w-100">Log in</button>
     </form>
+    <form id="fReset" hidden>
+      <p class="small text-muted">We sent a 6-digit OTP to your registered email. Enter it and choose a new 6-digit
+        passcode.</p>
+      <label class="form-label">OTP from email</label>
+      <input id="rOtp" class="form-control mb-2" inputmode="numeric" maxlength="6" autocomplete="one-time-code"
+        required>
+      <label class="form-label">New passcode (6 digits)</label>
+      <input id="rPin" type="password" class="form-control mb-2" inputmode="numeric" maxlength="6"
+        autocomplete="new-password" required>
+      <label class="form-label">Confirm new passcode</label>
+      <input id="rPin2" type="password" class="form-control mb-3" inputmode="numeric" maxlength="6"
+        autocomplete="new-password" required>
+      <button class="btn btn-g w-100 mb-2">Set passcode and log in</button>
+      <button type="button" id="bBack" class="btn btn-link btn-sm p-0">Back to login</button>
+    </form>
   </div>
 
   <div id="vApp" hidden>
@@ -396,13 +411,14 @@
             <option>ml</option>
             <option>doses</option>
             <option>packets</option>
+            <option>bottles</option>
             <option>Others</option>
           </select>
           <input id="unitOther" class="form-control mt-2" placeholder="Specify unit" hidden>
         </div>
         <div class="col-6"><label class="form-label">Low-stock level</label><input id="minStock" type="number"
             inputmode="decimal" min="0" class="form-control" value="0"></div>
-        <div class="col-12" id="packWrap" hidden><label class="form-label">Each packet contains</label>
+        <div class="col-12" id="packWrap" hidden><label class="form-label" id="packLbl">Each packet contains</label>
           <div class="d-flex gap-2"><input id="packQty" type="number" inputmode="decimal" min="0" step="any"
               class="form-control" placeholder="Quantity">
             <select id="packUnit" class="form-select">
@@ -464,6 +480,7 @@
 
       function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
       var API_URL = 'https://script.google.com/macros/s/AKfycbw1Q9mhxDZJdhoDmVnU62tLq7r5Y0X7zHZqg-AGD8Uk67CFGGcWw1l4pMEJjVW1YxPF/exec';   // the Apps Script /exec URL
+      var PACKS = { packets: 'packet', bottles: 'bottle' };   // units that need "each ... contains"
       var pending = 0, busyT;
       function busy(d) {          // spinner overlay while anything is loading
         pending += d; clearTimeout(busyT);
@@ -498,7 +515,7 @@
       function rs(n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); }
       function priceText(p) {
         var t = p.priceType === 'Range' ? rs(p.price) + ' - ' + rs(p.priceTo) : rs(p.price);
-        if (p.unit) t += ' / ' + (p.unit === 'packets' ? 'packet' : p.unit) + (p.packQty ? ' (' + p.packQty + ' ' + p.packUnit + ')' : '');
+        if (p.unit) t += ' / ' + (PACKS[p.unit] || p.unit) + (p.packQty ? ' (' + p.packQty + ' ' + p.packUnit + ')' : '');
         if (p.bulkQty > 0) t += ' | ' + rs(p.bulkPrice) + ' for ' + p.bulkQty + '+';
         return t;
       }
@@ -553,7 +570,23 @@
         }).catch(fail);
       };
       $('bOut').onclick = function () { logout(); };
-      $('bForgot').onclick = function () { run('adm_forgot', $('lEmail').value).then(function (m) { toast(m); }).catch(fail); };
+      $('bForgot').onclick = function () {
+        run('adm_forgot', $('lEmail').value).then(function (m) {
+          toast(m); $('fLogin').hidden = true; $('fReset').hidden = false; $('rOtp').focus();
+        }).catch(fail);
+      };
+      $('bBack').onclick = function () { $('fReset').hidden = true; $('fLogin').hidden = false; };
+      $('fReset').onsubmit = function (e) {
+        e.preventDefault();
+        var key = $('lEmail').value, pin = $('rPin').value;
+        if (pin !== $('rPin2').value) return toast('The two passcodes do not match.', true);
+        run('adm_resetPin', key, $('rOtp').value, pin)
+          .then(function () { return run('adm_login', key, pin); })      // logs in at once; this is also when the passcode gets hashed
+          .then(function (r) {
+            T = r.token; try { sessionStorage.setItem('kvkT', T); } catch (x) { }
+            $('fReset').reset(); $('fReset').hidden = true; $('fLogin').hidden = false; load();
+          }).catch(fail);
+      };
 
       /* list */
       function load() {
@@ -630,10 +663,10 @@
       };
 
       /* unit dropdown (kgs, nos, liters, doses, Others + specify) */
-      var UNITS = ['kgs', 'gram', 'nos', 'liters', 'ml', 'doses', 'packets'];
+      var UNITS = ['kgs', 'gram', 'nos', 'liters', 'ml', 'doses', 'packets', 'bottles'];
 
       /* packet contents */
-      function togglePack() { $('packWrap').hidden = $('unit').value !== 'packets'; }
+      function togglePack() { var u = PACKS[$('unit').value]; $('packWrap').hidden = !u; if (u) $('packLbl').textContent = 'Each ' + u + ' contains'; }
 
       /* price block (moved between the Price dialog and the Add form) */
       function placePrice(w) { $('priceSlot' + w).appendChild($('priceBox')); }
